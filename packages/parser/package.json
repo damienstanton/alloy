@@ -1,0 +1,41 @@
+{
+  "name": "@alloy/parser",
+  "version": "0.1.0-alpha",
+  "description": "TypeScript TSX parser for Alloy transpiler",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@alloy/core": "workspace:*",
+    "@alloy/analyzer": "workspace:*",
+    "@alloy/generator-swift": "workspace:*",
+    "@alloy/generator-compose": "workspace:*",
+    "typescript": "^5.7.2"
+  },
+  "devDependencies": {
+    "@vitest/ui": "^4.0.9",
+    "vitest": "^4.0.9"
+  },
+  "keywords": [
+    "typescript",
+    "tsx",
+    "parser",
+    "ast",
+    "alloy"
+  ],
+  "author": "Damien Stanton",
+  "license": "MIT"
+}

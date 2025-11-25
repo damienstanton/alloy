@@ -1,0 +1,33 @@
+{
+  "name": "@alloy/core",
+  "version": "0.1.0-alpha",
+  "description": "Core types and utilities for Alloy transpiler",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "keywords": [
+    "alloy",
+    "transpiler",
+    "typescript",
+    "ast"
+  ],
+  "author": "Damien Stanton",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.3.3",
+    "vitest": "^4.0.9"
+  }
+}

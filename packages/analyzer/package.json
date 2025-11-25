@@ -1,0 +1,37 @@
+{
+  "name": "@alloy/analyzer",
+  "version": "0.1.0-alpha",
+  "description": "Analysis tools for Alloy transpiler AST",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@alloy/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@vitest/ui": "^4.0.9",
+    "typescript": "^5.3.3",
+    "vitest": "^4.0.9"
+  },
+  "keywords": [
+    "typescript",
+    "analyzer",
+    "type-mapping",
+    "alloy"
+  ],
+  "author": "Damien Stanton",
+  "license": "MIT"
+}

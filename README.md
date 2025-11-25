@@ -1,94 +1,142 @@
-![Recos](imgs/logo.png)
+# Alloy
 
-# Recos - experimental ts/jsx to Android Compose/SwiftUI compiler
+![Alloy Logo](imgs/logo.png)
 
-This repository contains an early prototype of Recos, an experimental compiler, which would compile tx/jsx into Android Jetpack Compose and iOS SwiftUI.
+**A type-safe cross-platform transpiler for building native mobile UIs from TypeScript/TSX**
 
-For a long time, many technologies have been introduced to build cross-platform mobile apps using single codebase, and React-Native is the most popular framework in this area. However, React-Native has some kind of performance issues and relatively higher memory usage.
+Alloy compiles TypeScript TSX components into native SwiftUI (iOS) and Jetpack Compose (Android) code, enabling developers to write declarative UI components once and deploy them with native performance on both platforms.
 
-The main goal of Recos is to help us building high performance cross-platform mobile apps in a declarative manner.
-## Recos overview
+## Overview
 
-![Design](imgs/design.jpeg)
+Alloy transforms React-style TSX components into their platform-native equivalents while preserving:
 
-## Getting started with Recos
+- **Type Safety**: TypeScript types map to Swift and Kotlin type systems
+- **State Management**: React hooks → SwiftUI property wrappers and Compose state
+- **Layout Semantics**: Flexbox → native layout primitives (VStack/HStack and Column/Row)
+- **Styling**: CSS-in-JS → platform-native modifiers
+- **Best Practices**: Generated code follows official platform guidelines
 
-Before starting this 101 tutorial, make sure our system have installed [node](https://nodejs.org/en/), and suppose we are using macOS, we may consider install it via [brew](https://formulae.brew.sh/formula/node):
+## Philosophy
 
-```
-brew install node
-npm install getopts --save
-```
+> Propositions are types. Proofs are programs. Evaluation is simplification.
 
-For the Android side, in order to make Jetpack Compose works, we must use [Android Studio Preview version](https://developer.android.com/studio/preview) in this moment.
+Alloy is built on type-theoretic principles where types are specifications and runtime values are witnessing proofs. The transpiler ensures correctness through static shape equivalence, making illegal states unrepresentable across all three layers (TSX, SwiftUI, Compose).
 
-Setting up the development environment is out of the scope of this tutorial, for more information, please read the latest official docs from [Facebook](https://reactnative.dev/docs/environment-setup) and [Google](https://developer.android.com/studio/preview/install-preview).
+## Project Status
 
-Using your convenient tool to write the first React app, we will use [TypeScript](https://reactnative.dev/docs/typescript) in this case and named it `hello.tsx`:
+✅ **Phase 1 Complete** - Core transpiler with 284 passing tests  
+🚧 **Phase 2 In Progress** - State management hooks (useState, useEffect)
+
+See [PLAN.md](PLAN.md) for the detailed implementation roadmap.
+
+### Current Capabilities
+
+- ✅ **TSX Parsing**: Full component detection, props extraction, JSX parsing
+- ✅ **Type Mapping**: TypeScript → Swift/Kotlin type conversion
+- ✅ **Code Generation**: SwiftUI View structs and Jetpack Compose functions
+- ✅ **Testing**: 284 tests covering parser, analyzer, and generators
+- 🚧 **State Hooks**: React hooks detection and platform mapping (Phase 2)
+- 🚧 **Layout System**: Flexbox to native layout conversion (Phase 3)
+
+## From Recos to Alloy
+
+Alloy evolved from **Recos**, an experimental runtime TSX interpreter. Key differences:
+
+| Aspect | Recos (Old) | Alloy (New) |
+|--------|-------------|-------------|
+| **Approach** | Runtime JS interpreter | Build-time transpiler |
+| **Output** | Bundle files + runtime | Native Swift/Kotlin code |
+| **Type Safety** | JavaScript types | Full TypeScript + native types |
+| **Performance** | JS bridge overhead | Pure native performance |
+| **Testing** | Limited | 284 tests with >90% coverage goal |
+
+See [MIGRATION.md](MIGRATION.md) for details on migrating from Recos.
+
+![Design Overview](imgs/design.jpeg)
+
+## Quick Start
+
+> **Note**: CLI tooling available in Phase 4. Currently, use the packages directly.
+
+### Using the Transpiler (Phase 1)
 
 ```typescript
-function Item1(item, onItemClick) {
-    const onClick = useCallback(() => {
-        onItemClick(item)
-    })
+import { parseComponents } from '@alloy/parser';
+import { generateSwiftUIComponent } from '@alloy/generator-swift';
+import { generateComposeComponent } from '@alloy/generator-compose';
 
-    return <Text style={{ color: '#fff' }} onClick={onClick}>偶数：{item.name}, {item.count}</Text>
+const tsxCode = `
+export const Button = ({ label, onClick }: ButtonProps) => (
+  <button onClick={onClick}>{label}</button>
+);
+`;
 
-}
-
-function Item2(item, onItemClick) {
-    const onClick = useCallback(() => {
-        onItemClick(item)
-    })
-
-    return <Text style={{ color: '#fff' }} onClick={onClick}>奇数：{item.name}, {item.count}</Text>
-}
-
-function HelloWorld(current) {
-
-    const [data, setData] = useState([])
-
-    useEffect(() => {
-        let ret = []
-        for (let i = 0; i < 1000; i++) {
-            ret.push({
-                name: 'item' + i,
-                index: i,
-                count: 0
-            })
-        }
-        setData(ret)
-    }, [current])
-
-    let render = function (i) {
-        let item = data[i]
-        if (item.index % 2 == 0) {
-            return Item1(item, (it) => {
-                it.count = it.count + 1
-                setData(data)
-            })
-        } else {
-            return Item2(item, (it) => {
-                it.count = it.count + 2
-                setData(data)
-            })
-        }
-    }
-
-    return <RecyclerView count={data.length} render={render}>Hello World!</RecyclerView>
+// Parse TSX
+const parseResult = parseComponents(tsxCode);
+if (parseResult.tag === 'ok') {
+  const component = parseResult.value[0];
+  
+  // Generate Swift
+  const swiftCode = generateSwiftUIComponent(component);
+  
+  // Generate Kotlin
+  const kotlinCode = generateComposeComponent(component);
 }
 ```
 
-The next step would be use `js/cli.js` to compile it into a bundle file:
+### Development Workflow
 
-```shell
-node cli.js -s hello.tsx -o hello.bundle
+```bash
+# Install dependencies
+make install
+
+# Build all packages
+make build
+
+# Run tests
+make test
+
+# Development cycle
+make dev
+
+# Platform checks
+make platform-checks
 ```
 
-Put the output file `hello.bundle` into Android project's `app/src/main/assets`, compile the Android app and we will see:
+See `make help` for all available commands.
 
-<img src="imgs/recyclerview_demo.gif" width="300">
+## Documentation
 
-The example for iOS:
+- [Implementation Plan](PLAN.md) - Comprehensive development roadmap
+- [Migration Guide](MIGRATION.md) - Changes from Recos prototype
+- [Cleanup Analysis](CLEANUP.md) - Legacy code removal details
+- [Contributing](CONTRIBUTING.md) - How to contribute to Alloy
+- [Copilot Instructions](.github/copilot-instructions.md) - Type theory guidelines
 
-<img src="imgs/ios_demo.gif" width="300">
+## Requirements
+
+### Development
+- Node.js 18+ and npm 9+
+- TypeScript 5.3+
+- For Swift generation testing: Xcode 15+ (macOS only)
+- For Kotlin generation testing: Android Studio Hedgehog+ with Kotlin 1.9+
+
+### Runtime (Generated Code)
+- **iOS**: iOS 16+ (for modern SwiftUI features)
+- **Android**: API 24+ (Android 7.0+) with Jetpack Compose 1.5+
+
+## License
+
+MIT License - see [LICENSE](LICENSE) file for details.
+
+Alloy builds upon the foundations of Recos. See LICENSE for attribution.
+
+## Acknowledgments
+
+Alloy is built on the foundation of **Recos** by the original contributors.
+
+---
+
+**Status**: 🚧 Active Development  
+**Version**: 0.1.0-alpha  
+**Last Updated**: November 2025
